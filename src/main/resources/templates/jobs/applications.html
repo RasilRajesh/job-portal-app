@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: html}">
+<head>
+    <title th:text="${pageTitle}">Job Applications - Job Portal</title>
+</head>
+<body>
+    <main th:fragment="content">
+        <div class="container py-4">
+            <!-- Page Header -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/jobs/{id}/view(id=${job.id})}" th:text="${job.title}">Job Title</a></li>
+                            <li class="breadcrumb-item active">Applications</li>
+                        </ol>
+                    </nav>
+                    
+                    <h1 class="display-6 mb-2">
+                        <i class="fas fa-users me-2"></i>Job Applications
+                    </h1>
+                    <h3 class="text-muted mb-3" th:text="${job.title}">Job Title</h3>
+                    <p class="text-muted" th:text="'Found ' + ${#lists.size(applications)} + ' application(s)'">Found X applications</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a th:href="@{/jobs/{id}/view(id=${job.id})}" class="btn btn-outline-primary">
+                        <i class="fas fa-eye me-2"></i>View Job
+                    </a>
+                    <a th:href="@{/jobs/{id}/edit(id=${job.id})}" class="btn btn-primary">
+                        <i class="fas fa-edit me-2"></i>Edit Job
+                    </a>
+                </div>
+            </div>
+
+            <!-- Job Summary Card -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-briefcase me-2"></i>Job Summary
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5 th:text="${job.title}">Job Title</h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-building me-1"></i><span th:text="${job.company}">Company</span>
+                                        <span class="mx-2">•</span>
+                                        <i class="fas fa-map-marker-alt me-1"></i><span th:text="${job.location}">Location</span>
+                                    </p>
+                                    <p class="mb-0" th:text="${#strings.abbreviate(job.description, 150)}">Job description...</p>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <h4 th:text="${#lists.size(applications)}">0</h4>
+                                            <small class="text-muted">Total Applications</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <h4 th:text="${#lists.size(applications.?[status.name() == 'PENDING'])}">0</h4>
+                                            <small class="text-muted">Pending Review</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Applications List -->
+            <div class="row" th:if="${applications and !#lists.isEmpty(applications)}">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-list me-2"></i>Applications
+                            </h5>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <input type="radio" class="btn-check" name="statusFilter" id="all" checked>
+                                <label class="btn btn-outline-primary" for="all">All</label>
+                                
+                                <input type="radio" class="btn-check" name="statusFilter" id="pending">
+                                <label class="btn btn-outline-warning" for="pending">Pending</label>
+                                
+                                <input type="radio" class="btn-check" name="statusFilter" id="reviewed">
+                                <label class="btn btn-outline-info" for="reviewed">Reviewed</label>
+                                
+                                <input type="radio" class="btn-check" name="statusFilter" id="accepted">
+                                <label class="btn btn-outline-success" for="accepted">Accepted</label>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Applicant</th>
+                                            <th>Applied Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="application : ${applications}" th:attr="data-status=${application.status.name()}">
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="profile-avatar bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center me-3" 
+                                                         style="width: 40px; height: 40px;">
+                                                        <span th:text="${#strings.substring(application.applicant.firstName, 0, 1) + #strings.substring(application.applicant.lastName, 0, 1)}">UN</span>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0" th:text="${application.applicant.fullName}">Applicant Name</h6>
+                                                        <small class="text-muted" th:text="${application.applicant.email}">email@example.com</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span th:text="${#temporals.format(application.appliedAt, 'MMM dd, yyyy')}">Applied Date</span>
+                                                <br>
+                                                <small class="text-muted" th:text="${#temporals.format(application.appliedAt, 'HH:mm')}">Time</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge" 
+                                                      th:classappend="${application.status.name() == 'PENDING'} ? 'bg-warning' : (${application.status.name() == 'ACCEPTED'} ? 'bg-success' : (${application.status.name() == 'REJECTED'} ? 'bg-danger' : 'bg-secondary'))"
+                                                      th:text="${application.status.displayName}">Status</span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a th:href="@{/applications/{id}(id=${application.id})}" 
+                                                       class="btn btn-outline-primary btn-sm"
+                                                       title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    
+                                                    <div class="dropdown">
+                                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" 
+                                                                type="button" data-bs-toggle="dropdown">
+                                                            <i class="fas fa-cog"></i>
+                                                        </button>
+                                                        <ul class="dropdown-menu">
+                                                            <li>
+                                                                <form th:action="@{/applications/{id}/status(id=${application.id})}" method="post" class="d-inline">
+                                                                    <input type="hidden" name="status" value="REVIEWED">
+                                                                    <button type="submit" class="dropdown-item" th:if="${application.status.name() == 'PENDING'}">
+                                                                        <i class="fas fa-eye me-2"></i>Mark as Reviewed
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                            <li>
+                                                                <form th:action="@{/applications/{id}/status(id=${application.id})}" method="post" class="d-inline">
+                                                                    <input type="hidden" name="status" value="ACCEPTED">
+                                                                    <button type="submit" class="dropdown-item text-success" 
+                                                                            th:if="${application.status.name() != 'ACCEPTED'}"
+                                                                            onclick="return confirm('Are you sure you want to accept this application?')">
+                                                                        <i class="fas fa-check me-2"></i>Accept
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                            <li>
+                                                                <form th:action="@{/applications/{id}/status(id=${application.id})}" method="post" class="d-inline">
+                                                                    <input type="hidden" name="status" value="REJECTED">
+                                                                    <button type="submit" class="dropdown-item text-danger" 
+                                                                            th:if="${application.status.name() != 'REJECTED'}"
+                                                                            onclick="return confirm('Are you sure you want to reject this application?')">
+                                                                        <i class="fas fa-times me-2"></i>Reject
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Applications -->
+            <div class="row" th:if="${applications == null or #lists.isEmpty(applications)}">
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted">No Applications Yet</h3>
+                        <p class="text-muted">Once candidates start applying, you'll see their applications here.</p>
+                        <a th:href="@{/jobs/{id}/view(id=${job.id})}" class="btn btn-primary">View Job Posting</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+            // Filter applications by status
+            document.addEventListener('DOMContentLoaded', function() {
+                const filterButtons = document.querySelectorAll('input[name="statusFilter"]');
+                const rows = document.querySelectorAll('tbody tr');
+                
+                filterButtons.forEach(button => {
+                    button.addEventListener('change', function() {
+                        const status = this.id.toUpperCase();
+                        
+                        rows.forEach(row => {
+                            if (status === 'ALL' || row.dataset.status === status) {
+                                row.style.display = '';
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+                    });
+                });
+            });
+        </script>
+    </main>
+</body>
+</html>

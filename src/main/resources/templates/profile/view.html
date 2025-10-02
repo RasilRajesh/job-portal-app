@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: html}">
+<head>
+    <title th:text="${pageTitle}">My Profile - Job Portal</title>
+</head>
+<body>
+    <main th:fragment="content">
+        <div class="container py-4">
+            <div class="row">
+                <!-- Profile Header -->
+                <div class="col-12 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-2 text-center">
+                                    <div class="profile-avatar bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                         style="width: 80px; height: 80px; font-size: 2rem;">
+                                        <span th:text="${#strings.substring(user.firstName, 0, 1) + #strings.substring(user.lastName, 0, 1)}">UN</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <h2 class="mb-1" th:text="${user.fullName}">Full Name</h2>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-user-tag me-1"></i>
+                                        <span th:text="${user.role == T(com.jobportal.model.User.Role).WORKER ? 'Job Seeker' : 'Employer'}">Role</span>
+                                    </p>
+                                    <p class="text-muted mb-0" th:if="${user.address}">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        <span th:text="${user.address}">Address</span>
+                                    </p>
+                                </div>
+                                <div class="col-md-2 text-end">
+                                    <a th:href="@{/profile/edit}" class="btn btn-primary">
+                                        <i class="fas fa-edit me-2"></i>Edit Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user me-2"></i>Personal Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>Username:</strong></div>
+                                <div class="col-sm-8" th:text="${user.username}">username</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>Email:</strong></div>
+                                <div class="col-sm-8" th:text="${user.email}">email@example.com</div>
+                            </div>
+                            <div class="row mb-3" th:if="${user.phoneNumber}">
+                                <div class="col-sm-4"><strong>Phone:</strong></div>
+                                <div class="col-sm-8" th:text="${user.phoneNumber}">Phone Number</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>Member Since:</strong></div>
+                                <div class="col-sm-8" th:text="${#temporals.format(user.createdAt, 'MMMM dd, yyyy')}">Join Date</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>Last Updated:</strong></div>
+                                <div class="col-sm-8" th:text="${#temporals.format(user.updatedAt, 'MMMM dd, yyyy')}">Update Date</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role-specific Information -->
+                <div class="col-lg-6 mb-4">
+                    <!-- Worker Information -->
+                    <div class="card shadow-sm h-100" th:if="${user.role == T(com.jobportal.model.User.Role).WORKER}">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-briefcase me-2"></i>Professional Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-4" th:if="${user.skills}">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-cogs me-1"></i>Skills
+                                </h6>
+                                <div th:utext="${#strings.replace(user.skills, T(java.lang.System).lineSeparator(), '<br>')}">
+                                    Skills information
+                                </div>
+                            </div>
+                            <div th:unless="${user.skills}" class="mb-4">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-cogs me-1"></i>Skills
+                                </h6>
+                                <p class="text-muted">No skills information provided.</p>
+                                <a th:href="@{/profile/edit}" class="btn btn-outline-primary btn-sm">Add Skills</a>
+                            </div>
+                            
+                            <div th:if="${user.experience}">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-user-graduate me-1"></i>Experience
+                                </h6>
+                                <div th:utext="${#strings.replace(user.experience, T(java.lang.System).lineSeparator(), '<br>')}">
+                                    Experience information
+                                </div>
+                            </div>
+                            <div th:unless="${user.experience}">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-user-graduate me-1"></i>Experience
+                                </h6>
+                                <p class="text-muted">No experience information provided.</p>
+                                <a th:href="@{/profile/edit}" class="btn btn-outline-primary btn-sm">Add Experience</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Employer Information -->
+                    <div class="card shadow-sm h-100" th:if="${user.role == T(com.jobportal.model.User.Role).EMPLOYER}">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-building me-2"></i>Company Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-4" th:if="${user.companyName}">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-building me-1"></i>Company Name
+                                </h6>
+                                <p th:text="${user.companyName}">Company Name</p>
+                            </div>
+                            <div th:unless="${user.companyName}" class="mb-4">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-building me-1"></i>Company Name
+                                </h6>
+                                <p class="text-muted">No company name provided.</p>
+                                <a th:href="@{/profile/edit}" class="btn btn-outline-primary btn-sm">Add Company Info</a>
+                            </div>
+                            
+                            <div th:if="${user.companyDescription}">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-info-circle me-1"></i>Company Description
+                                </h6>
+                                <div th:utext="${#strings.replace(user.companyDescription, T(java.lang.System).lineSeparator(), '<br>')}">
+                                    Company description
+                                </div>
+                            </div>
+                            <div th:unless="${user.companyDescription}">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-info-circle me-1"></i>Company Description
+                                </h6>
+                                <p class="text-muted">No company description provided.</p>
+                                <a th:href="@{/profile/edit}" class="btn btn-outline-primary btn-sm">Add Description</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Summary -->
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-line me-2"></i>Activity Summary
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <!-- Worker Statistics -->
+                                <div th:if="${user.role == T(com.jobportal.model.User.Role).WORKER}">
+                                    <div class="col-md-4 mb-3">
+                                        <div class="border rounded p-3">
+                                            <i class="fas fa-paper-plane text-primary display-6 mb-2"></i>
+                                            <h4 th:text="${#lists.size(user.applications)}">0</h4>
+                                            <p class="text-muted mb-0">Applications Sent</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="border rounded p-3">
+                                            <i class="fas fa-eye text-info display-6 mb-2"></i>
+                                            <h4>-</h4>
+                                            <p class="text-muted mb-0">Profile Views</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="border rounded p-3">
+                                            <i class="fas fa-star text-warning display-6 mb-2"></i>
+                                            <h4>-</h4>
+                                            <p class="text-muted mb-0">Saved Jobs</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Employer Statistics -->
+                                <div th:if="${user.role == T(com.jobportal.model.User.Role).EMPLOYER}">
+                                    <div class="col-md-4 mb-3">
+                                        <div class="border rounded p-3">
+                                            <i class="fas fa-briefcase text-primary display-6 mb-2"></i>
+                                            <h4 th:text="${#lists.size(user.postedJobs)}">0</h4>
+                                            <p class="text-muted mb-0">Jobs Posted</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="border rounded p-3">
+                                            <i class="fas fa-users text-success display-6 mb-2"></i>
+                                            <h4>-</h4>
+                                            <p class="text-muted mb-0">Total Applicants</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="border rounded p-3">
+                                            <i class="fas fa-eye text-info display-6 mb-2"></i>
+                                            <h4>-</h4>
+                                            <p class="text-muted mb-0">Job Views</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

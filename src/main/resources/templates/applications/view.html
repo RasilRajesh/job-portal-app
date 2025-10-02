@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: html}">
+<head>
+    <title th:text="${pageTitle}">Application Details - Job Portal</title>
+</head>
+<body>
+    <main th:fragment="content">
+        <div class="container py-4">
+            <div class="row">
+                <!-- Main Content -->
+                <div class="col-lg-8">
+                    <!-- Page Header -->
+                    <div class="mb-4">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                                <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                                <li class="breadcrumb-item active">Application Details</li>
+                            </ol>
+                        </nav>
+                        
+                        <h1 class="display-6 mb-2">
+                            <i class="fas fa-file-alt me-2"></i>Application Details
+                        </h1>
+                    </div>
+
+                    <!-- Application Header -->
+                    <div class="card mb-4 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="mb-0" th:text="${application.job.title}">Job Title</h5>
+                                    <small th:text="${application.job.company}">Company Name</small>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <span class="badge badge-lg" 
+                                          th:classappend="${application.status.name() == 'PENDING'} ? 'bg-warning text-dark' : (${application.status.name() == 'ACCEPTED'} ? 'bg-success' : (${application.status.name() == 'REJECTED'} ? 'bg-danger' : 'bg-light text-dark'))"
+                                          th:text="${application.status.displayName}">Status</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted mb-1">Applicant</h6>
+                                    <p class="mb-2" th:text="${application.applicant.fullName}">Applicant Name</p>
+                                    <p class="text-muted small mb-0" th:text="${application.applicant.email}">Email</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6 class="text-muted mb-1">Applied Date</h6>
+                                    <p class="mb-0" th:text="${#temporals.format(application.appliedAt, 'MMM dd, yyyy HH:mm')}">Applied Date</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6 class="text-muted mb-1">Last Updated</h6>
+                                    <p class="mb-0" th:text="${#temporals.format(application.updatedAt, 'MMM dd, yyyy HH:mm')}">Updated Date</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cover Letter -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-file-text me-2"></i>Cover Letter
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="cover-letter" th:utext="${#strings.replace(application.coverLetter, T(java.lang.System).lineSeparator(), '<br>')}">
+                                Cover letter content...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Employer Notes -->
+                    <div class="card mb-4" th:if="${application.employerNotes}">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-sticky-note me-2"></i>Employer Notes
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div th:utext="${#strings.replace(application.employerNotes, T(java.lang.System).lineSeparator(), '<br>')}">
+                                Employer notes...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Update Form (for employers) -->
+                    <div class="card" th:if="${canUpdateStatus}">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-cog me-2"></i>Update Application Status
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/applications/{id}/status(id=${application.id})}" method="post">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="status" class="form-label">Status</label>
+                                        <select name="status" id="status" class="form-select" th:value="${application.status}">
+                                            <option th:each="status : ${applicationStatuses}" 
+                                                    th:value="${status}" 
+                                                    th:text="${status.displayName}"
+                                                    th:selected="${status == application.status}">Status</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="employerNotes" class="form-label">Notes (Optional)</label>
+                                    <textarea name="employerNotes" 
+                                              id="employerNotes" 
+                                              class="form-control" 
+                                              rows="3" 
+                                              placeholder="Add notes about this application..."
+                                              th:text="${application.employerNotes}"></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Update Status
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Applicant Profile -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-user me-2"></i>Applicant Profile
+                            </h6>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="profile-avatar bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                                 style="width: 80px; height: 80px; font-size: 1.5rem;">
+                                <span th:text="${#strings.substring(application.applicant.firstName, 0, 1) + #strings.substring(application.applicant.lastName, 0, 1)}">UN</span>
+                            </div>
+                            <h5 th:text="${application.applicant.fullName}">Applicant Name</h5>
+                            <p class="text-muted mb-3" th:text="${application.applicant.email}">Email</p>
+                            
+                            <div class="text-start">
+                                <div class="mb-2" th:if="${application.applicant.phoneNumber}">
+                                    <small class="text-muted">Phone:</small>
+                                    <div th:text="${application.applicant.phoneNumber}">Phone Number</div>
+                                </div>
+                                
+                                <div class="mb-2" th:if="${application.applicant.address}">
+                                    <small class="text-muted">Address:</small>
+                                    <div th:text="${application.applicant.address}">Address</div>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">Member Since:</small>
+                                    <div th:text="${#temporals.format(application.applicant.createdAt, 'MMMM yyyy')}">Join Date</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Applicant Skills -->
+                    <div class="card mb-4" th:if="${application.applicant.skills}">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-cogs me-2"></i>Skills
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div th:utext="${#strings.replace(application.applicant.skills, T(java.lang.System).lineSeparator(), '<br>')}">
+                                Skills information
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Applicant Experience -->
+                    <div class="card mb-4" th:if="${application.applicant.experience}">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-briefcase me-2"></i>Experience
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div th:utext="${#strings.replace(application.applicant.experience, T(java.lang.System).lineSeparator(), '<br>')}">
+                                Experience information
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Job Details -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-briefcase me-2"></i>Job Details
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <small class="text-muted">Location:</small>
+                                <div th:text="${application.job.location}">Location</div>
+                            </div>
+                            
+                            <div class="mb-2" th:if="${application.job.jobType}">
+                                <small class="text-muted">Job Type:</small>
+                                <div th:text="${application.job.jobType.displayName}">Job Type</div>
+                            </div>
+                            
+                            <div class="mb-2" th:if="${application.job.salary}">
+                                <small class="text-muted">Salary:</small>
+                                <div class="text-success fw-bold" th:text="'$' + ${#numbers.formatDecimal(application.job.salary, 0, 'COMMA', 0, 'POINT')}">Salary</div>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">Posted:</small>
+                                <div th:text="${#temporals.format(application.job.createdAt, 'MMM dd, yyyy')}">Posted Date</div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <a th:href="@{/jobs/{id}/view(id=${application.job.id})}" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="fas fa-eye me-1"></i>View Job Posting
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

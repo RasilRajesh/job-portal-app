@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: html}">
+<head>
+    <title th:text="${pageTitle}">Worker Dashboard - Job Portal</title>
+</head>
+<body>
+    <main th:fragment="content">
+        <div class="container py-4">
+            <!-- Welcome Header -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <h1 class="display-6">
+                        <i class="fas fa-tachometer-alt me-2"></i>Job Seeker Dashboard
+                    </h1>
+                    <p class="text-muted">Welcome back, <span th:text="${user.fullName}">Worker Name</span>!</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a th:href="@{/jobs}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-search me-2"></i>Browse Jobs
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-info text-white h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-paper-plane display-4 mb-2"></i>
+                            <h3 th:text="${totalApplicationsCount}">0</h3>
+                            <p class="mb-0">Applications Sent</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-warning text-white h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clock display-4 mb-2"></i>
+                            <h3 th:text="${pendingApplicationsCount}">0</h3>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-success text-white h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-check-circle display-4 mb-2"></i>
+                            <h3 th:text="${acceptedApplicationsCount}">0</h3>
+                            <p class="mb-0">Accepted</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-danger text-white h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-times-circle display-4 mb-2"></i>
+                            <h3 th:text="${rejectedApplicationsCount}">0</h3>
+                            <p class="mb-0">Rejected</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- My Applications -->
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-paper-plane me-2"></i>My Applications
+                            </h5>
+                            <a th:href="@{/dashboard/applications}" class="btn btn-outline-primary btn-sm">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${myApplications and !#lists.isEmpty(myApplications)}">
+                                <div class="application-item border-bottom pb-3 mb-3" th:each="application, iterStat : ${myApplications}" th:if="${iterStat.index < 5}">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                <a th:href="@{/jobs/{id}/view(id=${application.job.id})}" class="text-decoration-none" th:text="${application.job.title}">Job Title</a>
+                                            </h6>
+                                            <p class="text-muted small mb-1">
+                                                <i class="fas fa-building me-1"></i><span th:text="${application.job.company}">Company</span>
+                                                <span class="mx-2">•</span>
+                                                <i class="fas fa-map-marker-alt me-1"></i><span th:text="${application.job.location}">Location</span>
+                                            </p>
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge me-2" 
+                                                      th:classappend="${application.status.name() == 'PENDING'} ? 'bg-warning' : (${application.status.name() == 'ACCEPTED'} ? 'bg-success' : (${application.status.name() == 'REJECTED'} ? 'bg-danger' : 'bg-secondary'))"
+                                                      th:text="${application.status.displayName}">Status</span>
+                                                <small class="text-muted" th:text="'Applied ' + ${#temporals.format(application.appliedAt, 'MMM dd, yyyy')}">Applied Date</small>
+                                            </div>
+                                        </div>
+                                        <div class="dropdown">
+                                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" th:href="@{/applications/{id}(id=${application.id})}">
+                                                    <i class="fas fa-eye me-2"></i>View Details
+                                                </a></li>
+                                                <li><a class="dropdown-item" th:href="@{/jobs/{id}/view(id=${application.job.id})}">
+                                                    <i class="fas fa-briefcase me-2"></i>View Job
+                                                </a></li>
+                                                <li th:if="${application.status.name() == 'PENDING'}">
+                                                    <form th:action="@{/applications/{id}/withdraw(id=${application.id})}" method="post" class="d-inline">
+                                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Are you sure you want to withdraw this application?')">
+                                                            <i class="fas fa-times me-2"></i>Withdraw
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div th:if="${myApplications == null or #lists.isEmpty(myApplications)}" class="text-center py-4">
+                                <i class="fas fa-paper-plane display-4 text-muted mb-3"></i>
+                                <h5 class="text-muted">No Applications Yet</h5>
+                                <p class="text-muted">Start applying to jobs that match your skills and interests.</p>
+                                <a th:href="@{/jobs}" class="btn btn-primary">Browse Jobs</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Jobs & Quick Actions -->
+                <div class="col-lg-4">
+                    <!-- Recent Jobs -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-star me-2"></i>Recent Jobs
+                            </h5>
+                            <a th:href="@{/jobs}" class="btn btn-outline-primary btn-sm">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${recentJobs and !#lists.isEmpty(recentJobs)}">
+                                <div class="job-item border-bottom pb-2 mb-2" th:each="job, iterStat : ${recentJobs}" th:if="${iterStat.index < 5}">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1 small">
+                                                <a th:href="@{/jobs/{id}/view(id=${job.id})}" class="text-decoration-none" th:text="${#strings.abbreviate(job.title, 25)}">Job Title</a>
+                                            </h6>
+                                            <p class="text-muted small mb-1" th:text="${job.company}">Company</p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="badge bg-primary badge-sm" th:text="${job.jobType?.displayName}">Type</span>
+                                                <small class="text-muted" th:text="${#temporals.format(job.createdAt, 'MMM dd')}">Date</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div th:if="${recentJobs == null or #lists.isEmpty(recentJobs)}" class="text-center py-3">
+                                <i class="fas fa-briefcase text-muted display-6 mb-2"></i>
+                                <p class="text-muted small mb-0">No recent jobs</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-bolt me-2"></i>Quick Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a th:href="@{/jobs}" class="btn btn-outline-primary">
+                                    <i class="fas fa-search me-2"></i>Browse Jobs
+                                </a>
+                                <a th:href="@{/profile}" class="btn btn-outline-success">
+                                    <i class="fas fa-user-edit me-2"></i>Update Profile
+                                </a>
+                                <a th:href="@{/dashboard/applications}" class="btn btn-outline-info">
+                                    <i class="fas fa-paper-plane me-2"></i>My Applications
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Completion -->
+                    <div class="card shadow-sm mt-4 border-warning">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0">
+                                <i class="fas fa-user-check me-2"></i>Profile Completion
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress mb-2" style="height: 10px;">
+                                <div class="progress-bar bg-warning" role="progressbar" 
+                                     th:style="'width: ' + ${(user.skills != null and !user.skills.isEmpty()) ? 80 : 60} + '%'"></div>
+                            </div>
+                            <p class="small mb-2" th:text="'Profile ' + ${(user.skills != null and !user.skills.isEmpty()) ? 80 : 60} + '% complete'">Profile completion</p>
+                            <div th:if="${user.skills == null or user.skills.isEmpty()}">
+                                <small class="text-muted">Add your skills to improve your profile visibility.</small>
+                                <div class="mt-2">
+                                    <a th:href="@{/profile/edit}" class="btn btn-warning btn-sm">Complete Profile</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/base :: html}">
+<head>
+    <title th:text="${pageTitle}">Browse Jobs - Job Portal</title>
+</head>
+<body>
+    <main th:fragment="content">
+        <div class="container py-4">
+            <!-- Page Header -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <h1 class="display-6">
+                        <i class="fas fa-search me-2"></i>Browse Jobs
+                    </h1>
+                    <p class="text-muted" th:text="'Found ' + ${#lists.size(jobs)} + ' job(s)'">Found X jobs</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a th:href="@{/jobs/post}" class="btn btn-primary" sec:authorize="hasRole('EMPLOYER')">
+                        <i class="fas fa-plus me-2"></i>Post a Job
+                    </a>
+                </div>
+            </div>
+
+            <!-- Search and Filter Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <form th:action="@{/jobs}" method="get" class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="search" class="form-label">
+                                        <i class="fas fa-search me-1"></i>Keywords
+                                    </label>
+                                    <input type="text" 
+                                           name="search" 
+                                           id="search"
+                                           class="form-control" 
+                                           th:value="${searchKeyword}"
+                                           placeholder="Job title, company, or keywords">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="location" class="form-label">
+                                        <i class="fas fa-map-marker-alt me-1"></i>Location
+                                    </label>
+                                    <input type="text" 
+                                           name="location" 
+                                           id="location"
+                                           class="form-control" 
+                                           th:value="${searchLocation}"
+                                           placeholder="City, state, or remote">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="type" class="form-label">
+                                        <i class="fas fa-briefcase me-1"></i>Job Type
+                                    </label>
+                                    <select name="type" id="type" class="form-select">
+                                        <option value="">All Types</option>
+                                        <option th:each="jobType : ${jobTypes}" 
+                                                th:value="${jobType}" 
+                                                th:text="${jobType.displayName}"
+                                                th:selected="${searchType != null and searchType == jobType}">Job Type</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-search me-1"></i>Search
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jobs List -->
+            <div class="row" th:if="${jobs and !#lists.isEmpty(jobs)}">
+                <div class="col-12">
+                    <div class="row">
+                        <div class="col-lg-6 mb-4" th:each="job : ${jobs}">
+                            <div class="card h-100 shadow-sm job-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <h5 class="card-title mb-0">
+                                            <a th:href="@{/jobs/{id}/view(id=${job.id})}" 
+                                               class="text-decoration-none text-primary fw-bold" 
+                                               th:text="${job.title}">Job Title</a>
+                                        </h5>
+                                        <span class="badge bg-primary" th:text="${job.jobType?.displayName}">Full Time</span>
+                                    </div>
+                                    
+                                    <h6 class="text-muted mb-2">
+                                        <i class="fas fa-building me-1"></i>
+                                        <span th:text="${job.company}">Company Name</span>
+                                    </h6>
+                                    
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        <span th:text="${job.location}">Location</span>
+                                    </p>
+                                    
+                                    <p class="text-muted mb-2" th:if="${job.experienceLevel}">
+                                        <i class="fas fa-user-graduate me-1"></i>
+                                        <span th:text="${job.experienceLevel.displayName}">Experience Level</span>
+                                    </p>
+                                    
+                                    <p class="text-success fw-bold mb-2" th:if="${job.salary}">
+                                        <i class="fas fa-dollar-sign me-1"></i>
+                                        <span th:text="'$' + ${#numbers.formatDecimal(job.salary, 0, 'COMMA', 0, 'POINT')}">Salary</span>
+                                    </p>
+                                    
+                                    <p class="card-text" th:text="${#strings.abbreviate(job.description, 150)}">
+                                        Job description preview...
+                                    </p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            <span th:text="'Posted ' + ${#temporals.format(job.createdAt, 'MMM dd, yyyy')}">Posted Date</span>
+                                        </small>
+                                        <div class="btn-group">
+                                            <a th:href="@{/jobs/{id}/view(id=${job.id})}" 
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </a>
+                                            <a th:href="@{/jobs/{id}/apply(id=${job.id})}" 
+                                               class="btn btn-primary btn-sm"
+                                               sec:authorize="hasRole('WORKER')">
+                                                <i class="fas fa-paper-plane me-1"></i>Apply
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Jobs Found -->
+            <div class="row" th:if="${jobs == null or #lists.isEmpty(jobs)}">
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-search display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted">No Jobs Found</h3>
+                        <p class="text-muted">Try adjusting your search criteria or check back later for new opportunities.</p>
+                        <a th:href="@{/jobs}" class="btn btn-primary">View All Jobs</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
